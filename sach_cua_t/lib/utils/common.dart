@@ -153,7 +153,7 @@ class LinhTinh {
   }
 
   /// Chia text thành các đoạn dựa vào các ký tự có trong [dauPhanChia], bỏ qua các đoạn ngắn hơn [toiThieu]
-  static List<String> phanChiaTextTheoKyTuDacBiet(String dauVao, {String dauPhanChia = ".,;-", int toiThieu = 5}) {
+  static List<String> phanChiaTextTheoKyTuDacBiet(String dauVao, {String dauPhanChia = ".,;-", int toiThieu = 3}) {
     List<String> ketQua = [];
     String tam = "";
     for (final kyTu in dauVao.characters) {

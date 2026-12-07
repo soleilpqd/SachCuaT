@@ -141,6 +141,8 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
   bool _daTaiThanhCong = false;
   /// Đã tiêm nhiễm thành công code JS để trích xuất dữ liệu
   bool _trichXuatSanSang = false;
+  /// Tự động bật nút trích xuất
+  Future<void>? _tuDongBatNutTrichXuat;
 
   /// Danh sách Sách đã trích xuất
   final List<Map<String, String>> _dsSach = [];
@@ -163,7 +165,7 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
     widgetCuaManHinh = _ManHinhWeb(dkManHinh: this);
     _webController.setJavaScriptMode(JavaScriptMode.unrestricted);
     _webController.setNavigationDelegate(NavigationDelegate(
-      onPageStarted: _khiBatDauTaiTrang,
+      onPageStarted: _khiWebViewBatDauPhienLamViec,
       onProgress: _khiDangNapTrang,
       onUrlChange: _khiThayDoiDiaChi,
       onPageFinished: _khiKetThucTaiTrang,
@@ -188,7 +190,7 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
     _kiemTraSanSang();
   }
 
-  void _cauHinhNutTrichXuat() => _dkNutTrichXuat.khaDung = choPhepTrichXuat;
+  void _cauHinhNutTrichXuat() => _dkNutTrichXuat.khaDung = _trichXuatSanSang;
 
   void _napDanhSachWebsites() async {
     final String tenTep = "nhap_sach.json";
@@ -252,12 +254,6 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
         }
       }
     } catch (_){}
-  }
-
-  /// Kiểm tra xem nút trích xuất có thể sử dụng được hay không
-  bool get choPhepTrichXuat {
-    final bool koChoPhep = _dangTai || !_daTaiThanhCong || !_trichXuatSanSang;
-    return !koChoPhep;
   }
 
   @override
@@ -339,14 +335,25 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
     });
   }
 
-  /// Khi webview bắt đầu tải trang
-  void _khiBatDauTaiTrang(String url) {
-    // print("DEBUG bat dau $url");
+  void _khiBatDauNapTrang(String? url) {
+    // print("WEB bat dau $url");
     _dangTai = true;
     _daTaiThanhCong = false;
     _trichXuatSanSang = false;
+    _tuDongBatNutTrichXuat?.ignore();
+    _tuDongBatNutTrichXuat = null;
     _cauHinhNutTrichXuat();
     _hienThiThongTinTrangWeb(false);
+    _tuDongBatNutTrichXuat = Future.delayed(const Duration(seconds: 5)).then((_) {
+      _trichXuatSanSang = true;
+      _cauHinhNutTrichXuat();
+      _tuDongBatNutTrichXuat = null;
+    });
+  }
+
+  /// Khi webview bắt đầu phiên làm việc
+  void _khiWebViewBatDauPhienLamViec(String url) {
+    _khiBatDauNapTrang(url);
   }
 
   Future<MaLenhNhapThongTinSach?> _timMaLenh() async {
@@ -367,6 +374,8 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
     _dangTai = false;
     _daTaiThanhCong = true;
     _trichXuatSanSang = true;
+    _tuDongBatNutTrichXuat?.ignore();
+    _tuDongBatNutTrichXuat = null;
     _cauHinhNutTrichXuat();
   }
 
@@ -374,6 +383,8 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
   void _khiTaiTrangLoi(HttpResponseError error) {
     _dangTai = false;
     _daTaiThanhCong = false;
+    _tuDongBatNutTrichXuat?.ignore();
+    _tuDongBatNutTrichXuat = null;
     _cauHinhNutTrichXuat();
     _hienThiThongTinTrangWeb(true);
   }
@@ -383,7 +394,7 @@ class DieuKhienManHinhWeb extends DieuKhienManHinh with XuLyNutLuiAndroid {
   }
 
   void _khiThayDoiDiaChi(UrlChange thayDoi) {
-    _hienThiThongTinTrangWeb(true);
+    _khiBatDauNapTrang(thayDoi.url);
   }
 
   /// Mở URL gốc trong trình duyệt ngoài
