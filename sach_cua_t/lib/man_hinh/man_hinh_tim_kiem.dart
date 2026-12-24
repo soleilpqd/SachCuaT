@@ -25,11 +25,14 @@ import 'package:sach_cua_t/man_hinh/man_hinh_co_so.dart';
 import 'package:sach_cua_t/man_hinh/man_hinh_sach.dart';
 import 'package:sach_cua_t/man_hinh/man_hinh_thong_ke.dart';
 import 'package:sach_cua_t/man_hinh/man_hinh_tro_giup.dart';
+import 'package:sach_cua_t/models/database.dart';
 import 'package:sach_cua_t/models/dulieu.dart';
+import 'package:sach_cua_t/models/goiycsdl.dart';
 import 'package:sach_cua_t/models/goiylichsutimkiem.dart';
 import 'package:sach_cua_t/models/operations/thao_tac_tim_kiem.dart';
 import 'package:sach_cua_t/models/vanbannoibat.dart';
 import 'package:sach_cua_t/models/xu_ly_nut_lui_android.dart';
+import 'package:sach_cua_t/utils/hopthoai.dart';
 import 'package:sach_cua_t/utils/vanbanhienthi.dart';
 import 'package:sach_cua_t/views/danh_sach_hien_thi.dart';
 import 'package:sach_cua_t/views/dieu_khien_co_so.dart';
@@ -122,6 +125,10 @@ class DieuKhienManHinhTimKiem extends DieuKhienManHinh with TheoDoiDieuKhienCoSo
   /// Điều khiển ô nhập từ khoá
   late final DieuKhienTruongVanBan dkTuKhoa;
   final GoiYLichSuTimKiem _goiYLsTimKiem = GoiYLichSuTimKiem();
+  late final DieuKhienTruongVanBan _dkDoiTenViTri;
+  final GoiYCSDL _goiYViTri = GoiYCSDL(bang: CoSoDuLieu.BANG_VI_TRI);
+  late final DieuKhienTruongVanBan _dkDoiTenNXB;
+  final GoiYCSDL _goiYNXB = GoiYCSDL(bang: CoSoDuLieu.BANG_NXB);
 
   final ThaoTacTimKiem _congCuTimKiem = ThaoTacTimKiem();
   final DieuKhienCuon _dkCuon = DieuKhienCuon();
@@ -145,6 +152,8 @@ class DieuKhienManHinhTimKiem extends DieuKhienManHinh with TheoDoiDieuKhienCoSo
     _goiYLsTimKiem.khiChonGoiY = (_) {
       _khiNhanTimKiem();
     };
+    _dkDoiTenViTri = DieuKhienTruongVanBan(goiYNoiDung: _goiYViTri);
+    _dkDoiTenNXB = DieuKhienTruongVanBan(goiYNoiDung: _goiYNXB);
   }
 
   // -- Delegate
@@ -340,6 +349,11 @@ class DieuKhienManHinhTimKiem extends DieuKhienManHinh with TheoDoiDieuKhienCoSo
     _batDauTim();
   }
 
+  // /// Khi nhấn đổi tên Tác giả
+  // void _khiNhanDoiTenTacGia(int stt) {
+
+  // }
+
   /// Khi nhấn 1 dòng kết quả tìm kiếm Dịch giả
   void _khiNhanKqDichGia(int stt) {
     DichGia dichGia = _kqDichGia.removeAt(stt);
@@ -349,13 +363,35 @@ class DieuKhienManHinhTimKiem extends DieuKhienManHinh with TheoDoiDieuKhienCoSo
     _batDauTim();
   }
 
-  /// Khi nhấn 1 dòng kết quả tìm kiếm Dịch giả
+  // /// Khi nhấn đổi tên Dịch giả
+  // void _khiNhanDoiTenDichGia(int stt) {
+
+  // }
+
+  /// Khi nhấn 1 dòng kết quả tìm kiếm NXB
   void _khiNhanKqNXB(int stt) {
     NhaXuatBan nxb = _kqNxb.removeAt(stt);
     _LocTimKiem loc = _LocTimKiem(kieuLoc: _PhanDoanManHinhTimKiem.nxb, giaTriLoc: nxb.ten, duLieu: nxb);
     _locTimKiem.add(loc);
     dkTuKhoa.vanBan = "";
     _batDauTim();
+  }
+
+  /// Khi nhấn đổi tên NXB
+  void _khiNhanDoiTenNXB(int stt) {
+    NhaXuatBan nxb = _kqNxb[stt];
+    _doiTen(nxb.ten, _dkDoiTenNXB, (tenMoi) {
+      if (tenMoi != null && tenMoi.isNotEmpty && tenMoi != nxb.ten) {
+        CoSoDuLieu().doiTenNXB(nxb, tenMoi).then((nxbMoi) {
+          _kqNxb[stt] = nxbMoi;
+          _khiNhanKqNXB(stt);
+        }).onError((_, _) {
+          _khiNhanKqNXB(stt);
+        });
+      } else {
+        _khiNhanKqNXB(stt);
+      }
+    });
   }
 
   /// Khi nhấn 1 dòng kết quả tìm kiếm Vị trí sách
@@ -365,6 +401,24 @@ class DieuKhienManHinhTimKiem extends DieuKhienManHinh with TheoDoiDieuKhienCoSo
     _locTimKiem.add(loc);
     dkTuKhoa.vanBan = "";
     _batDauTim();
+  }
+
+  /// Khi nhấn đổi tên Vị trí
+  void _khiNhanDoiTenViTri(int stt) {
+    ViTriSach viTri = _kqViTri[stt];
+    _doiTen(viTri.ten, _dkDoiTenViTri, (tenMoi) {
+      if (tenMoi != null && tenMoi.isNotEmpty && tenMoi != viTri.ten) {
+        CoSoDuLieu().doiTenViTri(viTri, tenMoi).then((viTriMoi) {
+          _kqViTri[stt] = viTriMoi;
+          _khiNhanKqViTri(stt);
+        }).onError((_, _) {
+          _khiNhanKqViTri(stt);
+        });
+      } else {
+        _khiNhanKqViTri(stt);
+      }
+
+    });
   }
 
   /// Khi nhấn 1 dòng kết quả tìm kiếm Tên nhãn
@@ -413,6 +467,29 @@ class DieuKhienManHinhTimKiem extends DieuKhienManHinh with TheoDoiDieuKhienCoSo
       final DieuKhienManHinhSach mhSach = DieuKhienManHinhSach(maSach: sach.maSo, khiLuuSach: () => _canTimLai = true);
       luongManHinh?.themManHinh(manHinh: mhSach);
     }
+  }
+
+  void _doiTen(String noiDungCu, DieuKhienTruongVanBan dkVb, void Function(String?) khiXong) {
+    dkVb.vanBan = noiDungCu;
+    HopThoai.hienThiHopThoaiThongBao(
+      noiDung: Vbht.tuKhoa(TK.doiTen),
+      thanhPhanCon: [Padding(
+        padding: EdgeInsetsGeometry.fromLTRB(10, 0, 10, 0),
+        child: TruongVanBan(
+          trinhDieuKhien: dkVb,
+          cauHinh: CauHinhTruongVanBan(tuDongKichHoatNhap: true)
+        )
+      )],
+      nhanCacNut: [
+        Vbht.tuKhoa(TK.dong),
+        Vbht.tuKhoa(TK.doiTen)
+      ],
+      cacNutCanChuY: [1],
+      khiDong: (stt, nhan) {
+        dkVb.trangThaiNhap = TrangThaiNhapVanBan.khong;
+        khiXong(stt == 1 ? dkVb.vanBan : null);
+      }
+    );
   }
 
 }
@@ -570,12 +647,14 @@ class _TrangThaiNoiDungMhTimKiem extends TrangThaiWidgetCuaDieuKhien<_NoiDungMan
       _PhanDoanManHinhTimKiem.nxb => _xayDungDongKetQuaTen(
         danhSach: widget.dieuKhienManHinh._kqNxb,
         stt: dong,
-        khiNhan: widget.dieuKhienManHinh._khiNhanKqNXB
+        khiNhan: widget.dieuKhienManHinh._khiNhanKqNXB,
+        doiTen: widget.dieuKhienManHinh._khiNhanDoiTenNXB
       ),
       _PhanDoanManHinhTimKiem.viTri => _xayDungDongKetQuaTen(
         danhSach: widget.dieuKhienManHinh._kqViTri,
         stt: dong,
-        khiNhan: widget.dieuKhienManHinh._khiNhanKqViTri
+        khiNhan: widget.dieuKhienManHinh._khiNhanKqViTri,
+        doiTen: widget.dieuKhienManHinh._khiNhanDoiTenViTri
       ),
       _PhanDoanManHinhTimKiem.tenNhan => _xayDungDongKetQuaTen(
         danhSach: widget.dieuKhienManHinh._kqTenNhan,
@@ -760,24 +839,48 @@ class _TrangThaiNoiDungMhTimKiem extends TrangThaiWidgetCuaDieuKhien<_NoiDungMan
   Widget _xayDungDongKetQuaTenCuThe({
     required int stt,
     required String ten,
-    required void Function(int) khiNhan
-  }) => GestureDetector(
+    required void Function(int) khiNhan,
+    void Function(int)? doiTen
+  }) {
+    final VanBanHienThiNoiBat wVanBan = VanBanHienThiNoiBat(
+      vanBan: VanBanNoiBat(
+        vanBanDayDu: ten,
+        vanBanNoiBat: [tuKhoa]
+      )
+    );
+    Widget wCon = wVanBan;
+    if (doiTen != null) {
+      wCon = Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          wVanBan,
+          NutBamTieuDe(
+            tieuDe: Vbht.tuKhoa(TK.doiTen),
+            khaDung: true,
+            khiNhan: () => doiTen.call(stt),
+          )
+        ]
+      );
+    }
+    return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      child: VanBanHienThiNoiBat(
-        vanBan: VanBanNoiBat(
-          vanBanDayDu: ten,
-          vanBanNoiBat: [tuKhoa]
-        )
-      ),
+      child: wCon,
       onTap: () => khiNhan.call(stt)
-  );
+    );
+  }
 
   /// Xây dựng dòng kết quả chỉ có tên
   Widget _xayDungDongKetQuaTen({
     required List<DuLieuCoso> danhSach,
     required int stt,
-    required void Function(int) khiNhan
-  }) => _xayDungDongKetQuaTenCuThe(stt: stt, ten: danhSach[stt].ten, khiNhan: khiNhan);
+    required void Function(int) khiNhan,
+    void Function(int)? doiTen
+  }) => _xayDungDongKetQuaTenCuThe(
+    stt: stt,
+    ten: danhSach[stt].ten,
+    khiNhan: khiNhan,
+    doiTen: doiTen
+  );
 
   @override
   double? khoangCachPhiaTren(int doan, int dong) {

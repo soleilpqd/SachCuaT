@@ -160,7 +160,9 @@ enum TK {
   /// Đang nạp (Loading)
   dangNap,
   /// Trang web tại địa chỉ hiện tại không được hỗ trợ (không có mã lệnh trích xuất dữ liệu)
-  khongCoMaLenh
+  khongCoMaLenh,
+  /// Đổi tên
+  doiTen
   ;
 }
 

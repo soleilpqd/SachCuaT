@@ -34,6 +34,8 @@ class HopThoai {
     {
       /// Nội dung
       required Vbht noiDung,
+      /// Widget con
+      List<Widget>? thanhPhanCon,
       /// Tiêu đề các nút
       required List<Vbht> nhanCacNut,
       /// Các nút cần chú ý
@@ -46,6 +48,7 @@ class HopThoai {
   ) {
     final DieuKhienManHinhThongBao hopThoaiTb = DieuKhienManHinhThongBao(
       noiDung: noiDung,
+      thanhPhanCon: thanhPhanCon,
       nhanCacNut: nhanCacNut,
       cacNutCanChuY: cacNutCanChuY,
       boCucHangDoc: boCucHangDoc,
@@ -76,6 +79,8 @@ class DieuKhienManHinhThongBao extends DieuKhienManHinh {
 
   /// Nội dung thông báo
   final Vbht noiDung;
+  /// Widget con
+  final List<Widget>? thanhPhanCon;
   /// Nhãn các nút
   final List<Vbht> nhanCacNut;
   /// Các nút cần chú ý (đỏ)
@@ -85,7 +90,13 @@ class DieuKhienManHinhThongBao extends DieuKhienManHinh {
   /// Hành động khi nhấn vào nút có số thứ tự tương ứng
   final void Function(int)? hanhDong;
 
-  DieuKhienManHinhThongBao({required this.noiDung, required this.nhanCacNut, this.cacNutCanChuY, this.boCucHangDoc = false, this.hanhDong}) {
+  DieuKhienManHinhThongBao({
+    required this.noiDung,
+    this.thanhPhanCon,
+    required this.nhanCacNut,
+    this.cacNutCanChuY,
+    this.boCucHangDoc = false, this.hanhDong
+  }) {
     mauNenWidgetChua = PhongCachGiaoDien().mauDoBong;
     thamSoDieuKhienWidgetLuong[WidgetLuongManHinhXepLop.kKeyThamSoLopTrong] = true;
     thamSoDieuKhienWidgetLuong[WidgetLuongManHinhXepLop.kKeyThamSoHoatHinh] = xayDungLopDoMo;
@@ -130,6 +141,9 @@ class _ManHinhThongBao extends StatelessWidget {
         )
       ),
     ];
+    if (dieuKhienManHinh.thanhPhanCon != null) {
+      dsHienThi.addAll(dieuKhienManHinh.thanhPhanCon!);
+    }
     bool nutDoc = dieuKhienManHinh.nhanCacNut.length > 2 || dieuKhienManHinh.boCucHangDoc;
     List<Widget> dsCacNut = nutDoc ? dsHienThi : [];
     int stt = 0;

@@ -1559,4 +1559,69 @@ WHERE "chuoi" = ?;
     return null;
   }
 
+  /// - Tên mới chưa tồn tại trong [bangChinh]: đổi trường `ten` thành [tenMoi].
+  /// - Tên mới đã tồn tại:
+  ///   - Cập nhật lại hết sách đang kết nối thông qua [bangPhu].[tenTruongPhu] từ mã [ma] hiện tại sang mã đã tồn tại.
+  ///   - Xoá bản ghi [bangChinh].[ma] hiện tại.
+  Future<List<Map<String, Object?>>?> _doiTenBanGhi(String bangChinh, String bangPhu, String tenTruongPhu, String tenMoi, int ma) async {
+    assert(_db != null, "CSDL chưa được khởi tạo.");
+    final List<Map<String, Object?>> ketQua = await _query(
+      bangChinh,
+      where: "\"ten\" = ?",
+      whereArgs: [tenMoi]
+    );
+    if (ketQua.isNotEmpty) {
+      final int maDaCo = ketQua.first["ma"] as int;
+      await _update(
+        bangPhu,
+        {tenTruongPhu: maDaCo},
+        where: "\"$tenTruongPhu\" = ?",
+        whereArgs: [ma]
+      );
+      await _delete(
+        bangChinh,
+        where: "\"ma\" = ?",
+        whereArgs: [ma]
+      );
+      return ketQua;
+    }
+
+    await _update(
+      bangChinh,
+      {
+        "ten": tenMoi,
+        "ten_kd": LinhTinh.loaiBoDautiengViet(tenMoi)
+      },
+      where: "\"ma\" = ?",
+      whereArgs: [ma]
+    );
+    return null;
+  }
+
+  /// - Tên mới chưa tồn tại: đổi trường tên thành tên mới.
+  /// - Tên mới đã tồn tại:
+  ///   - Cập nhật lại hết sách đang kết nối với NXB hiện tại sang NXB đã tồn tại ở tên mới.
+  ///   - Xoá NXB hiện tại.
+  Future<NhaXuatBan> doiTenNXB(NhaXuatBan nxb, String tenMoi) async {
+    final List<Map<String, Object?>>? ketQua = await _doiTenBanGhi(BANG_NXB, BANG_NXB_SACH, "nxb", tenMoi, nxb.maSo);
+    if (ketQua != null) {
+      return _ganDLVaoNxb(ketQua).first;
+    }
+    nxb.ten = tenMoi;
+    return nxb;
+  }
+
+  /// - Tên mới chưa tồn tại: đổi trường tên thành tên mới.
+  /// - Tên mới đã tồn tại:
+  ///   - Cập nhật lại hết sách đang kết nối với Vị trí hiện tại sang Vị trí đã tồn tại ở tên mới.
+  ///   - Xoá Vị trí hiện tại.
+  Future<ViTriSach> doiTenViTri(ViTriSach viTri, String tenMoi) async {
+    final List<Map<String, Object?>>? ketQua = await _doiTenBanGhi(BANG_VI_TRI, BANG_VI_TRI_SACH, "vi_tri", tenMoi, viTri.maSo);
+    if (ketQua != null) {
+      return _ganDLVaoViTriSach(ketQua).first;
+    }
+    viTri.ten = tenMoi;
+    return viTri;
+  }
+
 }
